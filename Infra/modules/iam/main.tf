@@ -27,3 +27,26 @@ resource "aws_iam_user_policy" "jenkins_permissions" {
 resource "aws_iam_access_key" "jenkins_user_key" {
   user = aws_iam_user.jenkins-user.name
 }
+
+# 1. IAM Role for ECS Task Execution (allows ECS to pull images & write logs)
+resource "aws_iam_role" "ecs_task_execution_role" {
+  name = "my-ecs-task-execution-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ecs-tasks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_task_execution" {
+  role       = aws_iam_role.ecs_task_execution_role.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}

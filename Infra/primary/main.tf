@@ -18,6 +18,23 @@ module "ecr" {
   }
 }
 
+module "ecs" {
+  source = "../modules/ecs"
+
+  cluster_name       = "merchflow-${var.environment}-cluster"
+  service_name       = "merchflow-${var.environment}-service"
+  allowed_cidr       = var.my_ip_cidr
+  family             = "merchflow-${var.environment}-app"
+  container_image    = "${module.ecr.repository_url}:latest"
+  execution_role_arn = module.iam.ecs_task_execution_role_arn
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }
+
+  depends_on = [module.iam]
+}
+
 module "security" {
   source = "../modules/security"
 

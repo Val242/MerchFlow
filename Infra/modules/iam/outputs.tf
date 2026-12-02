@@ -28,3 +28,8 @@ output "secret_access_key" {
   value       = aws_iam_access_key.jenkins_user_key.secret
   sensitive   = true
 }
+
+output "ecs_task_execution_role_arn" {
+  description = "ARN of the IAM role used by ECS tasks to pull container images."
+  value       = aws_iam_role.ecs_task_execution_role.arn
+}
